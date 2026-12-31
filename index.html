@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <title>Hết Bị Chê</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: mediastream:; connect-src 'self' https://api.anthropic.com https://fonts.googleapis.com https://fonts.gstatic.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: mediastream:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hết Bị Chê"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1c0a21"><meta name="robots" content="noindex">
@@ -47,19 +47,9 @@ button:disabled{opacity:.5}
 <label class="btn" for="lib">Chấm ảnh có sẵn</label><input id="lib" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
 <button id="toalbum" hidden></button>
 </div><p id="msg" role="status" style="margin-top:14px"></p>
-<p class="note">Ảnh nằm trên máy bạn. Khi camera mở và đã nối Claude, mỗi lần bạn giữ yên máy ở cảnh mới, app tự gửi một khung hình nhỏ cho Claude để nhắc. Tắt được trong Cài đặt Claude.</p>
-<button id="cfg">Cài đặt Claude</button></div>
+<p class="note">Nhìn cảnh và nhắc đều chạy ngay trong điện thoại, miễn phí. Ảnh không gửi cho ai. Lần đầu cần mạng để tải bộ nhìn cảnh, khoảng 9 MB.</p></div>
 </main>
-<style>#set{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 32px}#set>div{max-width:520px;margin:auto;display:grid;gap:14px}#set h2{margin:0;font-size:26px}#set p,#set ol{margin:0}#set ol{padding-left:22px}#set a{color:var(--butter)}#set input{width:100%;font:16px inherit;font-family:inherit;padding:14px;border-radius:12px;border:2px solid #7d4b80;background:#1c0a21;color:var(--ink)}</style>
-<div id="set" role="dialog" aria-modal="true" aria-label="Cài đặt Claude" hidden><div><h2>Nối với Claude</h2>
-<p>Không dán khóa thì app không gửi ảnh đi đâu, vẫn canh khung và báo tối, ngược sáng, rung tay.</p>
-<ol><li>Vào <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>, nạp ít tiền và đặt giới hạn chi tiêu.</li><li>Tạo khóa API, dán vào ô dưới rồi bấm Lưu.</li></ol>
-<label for="key">Khóa API Claude</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán khóa vào đây">
-<div class="two"><button id="setx">Đóng</button><button class="main" id="sets">Lưu</button></div><p id="setmsg" role="status"></p>
-<p class="note">Khóa chỉ lưu trong trình duyệt này, không nằm trong mã nguồn. Đừng gửi khóa cho ai.</p>
-<p class="note">Khi đã có khóa và camera đang mở, app tự gửi khung hình nhỏ cho Claude mỗi lần gặp cảnh mới. Hỏi người trong hình trước, và tắt “Tự nhìn” khi chụp cảnh riêng tư.</p>
-<button id="seta" aria-pressed="true">Tự nhìn: bật</button>
-<button id="setd">Xóa khóa khỏi máy này</button></div></div>
+
 
 <style>
 #cam{height:100%;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:8px 12px 12px;background:var(--deep)}
@@ -84,7 +74,7 @@ button:disabled{opacity:.5}
 <div class="fit"><div id="stage"><video id="v" playsinline muted autoplay></video>
 <div id="tint"></div><svg viewBox="0 0 300 400"><path d="M100 0v400M200 0v400M0 133h300M0 267h300" stroke="#fff" stroke-opacity=".35"/><path id="sil" fill="none" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="7 6"/></svg>
 <div class="ev" id="evlive"><button data-d="-1" aria-label="Giảm sáng">−</button><span>Sáng 0</span><button data-d="1" aria-label="Tăng sáng">+</button></div><button id="zoom" class="over" aria-label="Zoom">1x</button><button id="flip" class="over">Đổi cam</button></div></div>
-<div class="duo"><button id="kind" aria-haspopup="dialog"></button><button id="coach" class="main" aria-pressed="false">Nhìn lại</button></div>
+<div class="duo"><button id="kind" aria-haspopup="dialog"></button></div>
 <div class="bar"><button id="native">Chụp nét hơn</button><button id="shoot" aria-label="Chụp"></button><button id="roll">Ảnh (0)</button></div>
 <div id="kinds" role="dialog" aria-modal="true" aria-label="Chọn kiểu chụp" hidden><div><header>Bạn chụp gì?<button id="shut">Đóng</button></header><div id="list"></div></div></div>
 </section>
@@ -102,7 +92,6 @@ button:disabled{opacity:.5}
 <div class="two"><button id="again">Quay lại</button><button class="main" id="save">Lưu ảnh này</button></div>
 <p class="note" id="savemsg" role="status" style="margin:0">Hoặc nhấn giữ vào ảnh để lưu.</p>
 <h2 id="verdict"></h2><ul id="checks"></ul>
-<button id="ask">Nhờ Claude góp ý</button><div id="ai" hidden role="status"></div>
 <button id="del">Xóa ảnh này</button>
 </section>
 
@@ -161,14 +150,13 @@ const poses=[
 const groups=[['Người','p'],['Người với cảnh','s'],['Đồ ăn, thức uống','f'],['Cảnh','v'],['Khác','o']];
 // b=sáng, c=tương phản, s=màu, p=ấm
 const looks=[['Tự chỉnh',null],['Gốc',[1,1,1,0]],['Trong trẻo',[1.1,.96,1.08,0]],['Ấm áp',[1.05,1.02,1.05,.18]],['Film',[1.04,.9,.85,.14]],['Đen trắng',[1.05,1.1,0,0]]];
-const MAX=15;let wb=0,lockEv=false,lockZoom=false,fresh=false;
+let wb=0;
 // so cảnh bằng ô lớn, bỏ qua độ sáng chung, để run tay không bị tính là đổi cảnh
 const coarse=g=>{const o=new Float32Array(48);for(let i=0;i<g.length;i++)o[((i/120|0)/20|0)*6+(i%120/20|0)]+=g[i]/400;const a=o.reduce((x,y)=>x+y)/48;return o.map(x=>x-a)};
 const apart=(a,b)=>a.reduce((x,y,i)=>x+Math.abs(y-b[i]),0)/48;
 const tint=w=>w<0?[1+.05*w,1+.02*w,1]:[1,1-.015*w,1-.05*w];
-let n5=0;const CUT=24,EVMAX=4,gain=n=>1.1**n;let dark=true,want=false,coolT=0,more=0,autoOn=true;try{autoOn=localStorage.tunhin!=='0'}catch{}
-let seenG=null,saidT=0,saidWas='',holdT=0,again=false,autoZ=false,done='',lastBack=false,cc,said='',seen=null,calm=0,asks=0,askT=0,auto=true;try{auto=localStorage.tunhac!=='0'}catch{}
-let pose=1,look=0,stream,track,facing='environment',timerId,prev,roll=null,pitch=0,zoom=1,hwZoom=false,autoB=1,ev=0,evT=0,busy=false,shot,item,ctl,run=0,url;
+let n5=0;const CUT=24,EVMAX=4,gain=n=>1.1**n;let dark=true,holdT=0,said='',seen=null,calm=0,like='',hits=0,seeing=false,seeT=0,eyes='',human;
+let pose=1,look=0,stream,track,facing='environment',timerId,prev,roll=null,pitch=0,zoom=1,hwZoom=false,autoB=1,ev=0,evT=0,busy=false,shot,item,run=0,url;
 const small=document.createElement('canvas'),sx=small.getContext('2d',{willReadFrequently:true});
 const show=id=>{for(const s of['home','cam','res','album'])$(s).hidden=s!==id;scrollTo(0,0)};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -191,7 +179,7 @@ function measure(src,r,moving){
   if(moving)prev=g;return m}
 function judge(m,live){
   const a=[],P=poses[pose],kind=P[2],who=live&&kind==='p',night=live&&P[6];const add=(k,bad,fix,good)=>a.push({k,bad,t:bad?fix:good});
-  if(live)add('Rung tay',m.shake>13&&!fresh,'Máy đang rung. Kẹp hai khuỷu tay vào người.','Giữ máy vững');
+  if(live)add('Rung tay',m.shake>13,'Máy đang rung. Kẹp hai khuỷu tay vào người.','Giữ máy vững');
   add('Đủ sáng',m.mid<(night?22:50),who?'Người đang tối. Tìm chỗ sáng hơn hoặc quay mặt về phía nguồn sáng.':live&&kind==='f'?'Món ăn đang tối. Dời ra gần cửa sổ hoặc chỗ sáng dịu.':'Giữa khung đang tối. Tìm chỗ sáng hơn.','Đủ sáng');
   if(kind!=='v')add('Ngược sáng',m.back||(!live||kind!=='s')&&m.mid>=50&&m.edge-m.mid>60,kind==='p'||kind==='s'?'Ngược sáng, mặt sẽ tối. Đổi chỗ: bạn đứng phía nguồn sáng, người mẫu quay mặt về đó.':'Ngược sáng, vật chính bị tối. Vòng qua cho nguồn sáng ở bên hông.','Sáng đều');
   add('Cháy sáng',m.hot>.1,'Có mảng bị cháy trắng. Vào bóng râm hoặc tránh bầu trời gắt.','Không cháy sáng');
@@ -209,29 +197,21 @@ function tick(){
   const m=measure(v,crop(v.videoWidth,v.videoHeight,hwZoom?1:zoom),true),bad0=judge(m,true).find(x=>x.bad);
   dark=m.mid<4&&m.edge<4&&m.sharp<4;if(dark){$('tip').textContent='Đang chờ camera. Máy hỏi thì bấm Cho phép.';$('tip').className='';calm=0;return}
   const bad=bad0;
-  lastBack=!!m.back;const P=poses[pose];
-  // câu vừa hiện được giữ 5 giây cho kịp đọc, dù đang di chuyển máy theo lời nhắc
-  if(said!==saidWas){saidWas=said;saidT=Date.now()}
-  const now=coarse(prev),gap=seen?apart(now,seen):99;
-  // đổi cảnh: bỏ ngay câu cũ và mức chỉnh cũ, huỷ lượt đang hỏi
-  // zoom làm khung đổi, nhưng không phải cảnh mới
-  if(Date.now()<holdT){}else if(again){again=false;seen=null}
-  else if(seen&&gap>CUT&&!(said&&Date.now()-saidT<5000)){more=0;if(cc)want=true;if(autoZ){autoZ=false;setZoom(1);holdT=Date.now()+700;again=true}cc?.abort();cc=null;said='';done='';seen=null;lockEv=lockZoom=false;fresh=true;if(n5)setEv(0);wb=0}
-  const wait1=(want||cc)&&!said,f2=said&&said!=='ok';
-  $('tip').textContent=(f2?said:bad?bad.t:said==='ok'?'Đẹp rồi, chụp đi!':wait1?'Đang nhìn cảnh này…':P[3])+(done&&said?'\n('+done+')':'');$('tip').className=f2||bad?'bad':'';
+  const P=poses[pose],now=coarse(prev);
+  if(seen&&Date.now()>holdT&&apart(now,seen)>CUT){said='';seen=null;like='';hits=0}
   calm=m.shake<9?calm+1:0;
-  // Claude tự nhìn: mỗi cảnh một lần khi máy đã yên, thêm tối đa 2 lần nếu bạn đã sửa theo lời nhắc
-  const T=Date.now();if(coolT&&T>coolT){coolT=0;said='';seen=null}
-  const redo=seen&&f2&&more<2&&T-askT>5000&&(gap>CUT*.55||now.some((x,i)=>Math.abs(x-seen[i])>14));
-  if(!cc&&!again&&T>holdT&&(want&&calm>=2||autoOn&&sample&&!coolT&&calm>=4&&T-askT>4500&&(!seen||redo))){if(redo)more++;want=false;look4me(now)}
-  label();
+  // ám đèn vàng thì bớt vàng, trừ cảnh đêm và hoàng hôn
+  const w=P[6]||/hoàng hôn/.test(P[0])?0:m.warm>40?-2:m.warm<30?0:wb;if(w!==wb)wb=w;
+  if(!seeing&&calm>=1&&Date.now()-seeT>700)glance(now);
+  const f2=said&&said!=='ok';
+  $('tip').textContent=f2?said:bad?bad.t:said==='ok'?'Đẹp rồi, chụp đi!':eyes==='tai'?'Đang tải bộ nhìn cảnh lần đầu…\n'+P[3]:P[3];$('tip').className=f2||bad?'bad':'';
   autoB+=(brighten(m)-autoB)*.3;paint();
   const c=track?.getCapabilities?.().exposureCompensation;
   if(!n5&&look===0&&c&&c.max>c.min&&Date.now()-evT>900){const n=clamp(ev+(m.mid<80?.34:m.mid>185?-.34:0),Math.max(c.min,-1.4),Math.min(c.max,1.4));
     if(n!==ev){ev=n;evT=Date.now();track.applyConstraints({advanced:[{exposureCompensation:ev}]}).catch(()=>{})}}
 }
 let camFace='',camOff;
-function stop(keepCam){run++;clearTimeout(camOff);cc?.abort();cc=null;want=false;said='';seen=null;calm=0;asks=0;clearInterval(timerId);if(keepCam&&stream)camOff=setTimeout(()=>{stream?.getTracks().forEach(t=>t.stop());stream=track=null},9e4);else{stream?.getTracks().forEach(t=>t.stop());stream=track=null}prev=null;busy=false;$('kinds').hidden=true;n5=0;wb=0;lockEv=lockZoom=fresh=again=autoZ=false;holdT=0;done='';$('evlive').querySelector('span').textContent=sign(0)}
+function stop(keepCam){run++;clearTimeout(camOff);said='';seen=null;like='';hits=0;calm=0;clearInterval(timerId);if(keepCam&&stream)camOff=setTimeout(()=>{stream?.getTracks().forEach(t=>t.stop());stream=track=null},9e4);else{stream?.getTracks().forEach(t=>t.stop());stream=track=null}prev=null;busy=false;$('kinds').hidden=true;n5=0;wb=0;holdT=0;$('evlive').querySelector('span').textContent=sign(0)}
 async function start(force){
   const live=track?.readyState==='live'&&camFace===facing&&force!==true;stop(live);const id=run;clearTimeout(camOff);
   if(live){ev=0;autoB=1;show('cam');setZoom(1);await v.play().catch(()=>{});if(id!==run)return;timerId=setInterval(tick,200);
@@ -249,15 +229,15 @@ async function start(force){
 function setZoom(z){zoom=z;$('zoom').textContent=z+'x';if(hwZoom&&track)track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{hwZoom=false;paint()});paint()}
 function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const k=typeof DeviceMotionEvent.requestPermission==='function'?-1:1,g=Math.hypot(a.x,a.y,a.z)||1,p=Math.asin(clamp(Math.abs(a.z)/g,0,1))*57.3;
   const ang=Math.atan2(a.x*k,a.y*k)*57.3,r=ang-Math.round(ang/90)*90;pitch=pitch*.8+p*.2;roll=p>65?0:(roll??r)*.7+r*.3}
-$('open').onclick=async()=>{
+$('open').onclick=async()=>{if(eyes==='hong')eyes='';loadEyes();
   const ios=window.DeviceMotionEvent?.requestPermission?.();ios?.catch?.(()=>{});
   $('msg').textContent='Đang mở camera…';
   removeEventListener('devicemotion',onMotion);addEventListener('devicemotion',onMotion);start()};
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start()};
-$('zoom').onclick=()=>{lockZoom=true;autoZ=false;setZoom(zoom===1?2:1);cc?.abort();cc=null;said='';fresh=true;holdT=Date.now()+700;again=true};
+$('zoom').onclick=()=>{setZoom(zoom===1?2:1);said='';seen=null;holdT=Date.now()+700};
 function setEv(n){n5=clamp(n,-EVMAX,EVMAX);$('evlive').querySelector('span').textContent=sign(n5);
   const c=hwEv();if(c){ev=clamp(n5*.5,c.min,c.max);track.applyConstraints({advanced:[{exposureCompensation:ev}]}).catch(()=>{})}paint()}
-$('evlive').onclick=e=>{const d=+e.target.dataset.d;if(!d||busy)return;lockEv=true;setEv(n5+d)};
+$('evlive').onclick=e=>{const d=+e.target.dataset.d;if(!d||busy)return;setEv(n5+d)};
 $('evres').onclick=e=>{const d=+e.target.dataset.d;if(!d||!item)return;item.adj=clamp((item.adj||0)+d,-EVMAX,EVMAX);$('evres').querySelector('span').textContent=sign(item.adj);render(true)};
 const wait=t=>new Promise(r=>setTimeout(r,t));
 let chain=Promise.resolve(),still=typeof ImageCapture==='function'&&!!ImageCapture.prototype.takePhoto;
@@ -274,7 +254,7 @@ $('shoot').onclick=async()=>{
     let w=p.width,h=p.height;if((w>h)!==(va>1))throw 0;const pw=Math.min(w,h*va),q=crop(pw,pw/va,z);q[0]+=(w-pw)/2;q[1]+=(h-pw/va)/2;
     if(q[2]*q[3]>=c.width*c.height*.9){const k=document.createElement('canvas');k.width=q[2];k.height=q[3];k.getContext('2d').drawImage(p,...q,0,0,k.width,k.height);c.width=0;c=k;bm=measure(c,[0,0,c.width,c.height],false);how='photo'}else still=false;p.width=0}
   catch{if(id===run)still=false}
-  if(id===run){busy=false;prev=null;asks=0;if(track?.readyState==='ended')start();else v.play().catch(()=>{})}
+  if(id===run){busy=false;prev=null;if(track?.readyState==='ended')start();else v.play().catch(()=>{})}
   keep(c,bm,how,adj,w0)};
 let viaLive=false;
 $('native').onclick=()=>{if(busy)return;stop();show('home');viaLive=true;$('pick').click()};
@@ -325,10 +305,12 @@ $('all').onclick=async()=>{const say=t=>$('allmsg').textContent=t;
   catch(e){say(e.code==='declined'?'Bạn chưa đồng ý tải về. Bấm lại khi cần.':'Chưa tải về được, thử lại nhé. Ảnh vẫn còn ở đây.')}grid()};
 
 async function open1(it){try{result(it,await toCanvas(it.raw))}catch{$('allmsg').textContent='Không mở được ảnh này.'}}
-function result(it,c){item=it;$('evres').querySelector('span').textContent=sign(it.adj||0);shot=c;look=it.look;chips('looks2',looks,look,setLook);ctl?.abort();$('ai').hidden=true;$('ask').disabled=false;$('del').hidden=!it.id;$('del').textContent='Xóa ảnh này';$('savemsg').textContent='Muốn vào thẳng app Ảnh: nhấn giữ vào ảnh, chọn Lưu vào Ảnh.'+(it.id?` Tấm này ${c.width}×${c.height}, ${it.how==='photo'?'ảnh tĩnh từ camera':it.how==='native'?'chụp bằng camera máy':'cắt từ video'}.`:'');
-  const a=judge(it.m,false).filter(x=>x.bad);$('verdict').textContent=a.length?`Còn ${a.length} chỗ nên sửa`:'Ánh sáng ổn, còn bố cục thì nhờ Claude xem';
+function result(it,c){item=it;$('evres').querySelector('span').textContent=sign(it.adj||0);shot=c;look=it.look;chips('looks2',looks,look,setLook);$('del').hidden=!it.id;$('del').textContent='Xóa ảnh này';$('savemsg').textContent='Muốn vào thẳng app Ảnh: nhấn giữ vào ảnh, chọn Lưu vào Ảnh.'+(it.id?` Tấm này ${c.width}×${c.height}, ${it.how==='photo'?'ảnh tĩnh từ camera':it.how==='native'?'chụp bằng camera máy':'cắt từ video'}.`:'');
+  const a=judge(it.m,false).filter(x=>x.bad);$('verdict').textContent=a.length?`Còn ${a.length} chỗ nên sửa`:'Tấm này ổn';
   $('checks').replaceChildren(...a.map(x=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='Sửa: ';l.append(b,x.t);return l}));
-  show('res');render(false)}
+  show('res');render(false);
+  (async()=>{await loadEyes();if(eyes!=='ok'||item!==it||!shot.width)return;const more=(await scan(shot,crop(shot.width,shot.height))).filter(t=>t!=='ok');if(item!==it||!more.length)return;
+    $('verdict').textContent=`Còn ${a.length+more.length} chỗ nên sửa`;for(const t of more){const l=document.createElement('li'),b=document.createElement('b');b.textContent='Sửa: ';l.append(b,t.replace(/\n.*/,''));$('checks').append(l)}})().catch(()=>{})}
 let rn=0;
 async function bake(src,it){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);
   if(it.look!==1||it.adj){const[b0,k,s,p]=looks[it.look][1]||[it.shotB,1.04,1.06,0],b=b0*gain(it.adj||0),im=x.getImageData(0,0,c.width,c.height),d=im.data,o=.5*(1-k)*255,q=1-p;
@@ -340,61 +322,66 @@ async function bake(src,it){const c=document.createElement('canvas');c.width=src
 async function render(changed){const id=++rn,it=item;$('save').disabled=true;
   if(changed||!it.out){const o=await bake(shot,it);if(id!==rn)return;it.out=o;if(changed)it.saved=false;if(it.u){URL.revokeObjectURL(it.u);it.u=null}if(it.id){persist(it);badge()}}
   $('pic').src=thumb(it);$('save').disabled=false}
-$('again').onclick=()=>{ctl?.abort();shot.width=0;if(item.id)album();else show('home')};
+$('again').onclick=()=>{shot.width=0;if(item.id)album();else show('home')};
 
 const dl={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};
-let sample=null;const MODEL='claude-haiku-5-5';
-const getKey=()=>{try{return localStorage.khoa||''}catch{return''}};
-const b64=b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result.split(',')[1]);f.onerror=n;f.readAsDataURL(b)});
-async function claude(prompt,{images=[],signal}={}){const key=getKey(),content=[];for(const b of images)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(b)}});content.push({type:'text',text:prompt});
-  let low=true;for(let go=0;go<2;go++){const t=AbortSignal.timeout?AbortSignal.timeout(25e3):null,sig=t&&AbortSignal.any&&signal?AbortSignal.any([t,signal]):signal;
-    const q=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:sig,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:2000,messages:[{role:'user',content}],...(low?{output_config:{effort:'low'}}:{})})});
-    const j=await q.json().catch(()=>({}));if(q.ok){const text=(j.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('').trim();if(!text)throw{code:'empty'};return{text}}
-    const why=j.error?.message||'';if(/credit|billing/i.test(why)||q.status===402)throw{code:'no_money'};if(q.status===401||q.status===403)throw{code:'not_granted'};
-    if(q.status===400&&low){low=false;continue}throw{code:q.status===429?'rate_limited':'failed'}}}
-try{delete localStorage.gemini}catch{}
-const wire=()=>{coolT=0;sample=getKey()?claude:null};wire();
-const settings=()=>{$('set').hidden=false;$('key').value='';$('key').placeholder=getKey()?'Đã có khóa. Dán khóa mới để thay':'Dán khóa vào đây';$('setmsg').textContent='';$('setd').hidden=!getKey()};
-$('seta').onclick=()=>{autoOn=!autoOn;try{localStorage.tunhin=autoOn?'1':'0'}catch{}auto1()};const auto1=()=>{$('seta').textContent='Tự nhìn: '+(autoOn?'bật':'tắt');$('seta').setAttribute('aria-pressed',autoOn)};auto1();
-$('cfg').onclick=settings;$('setx').onclick=()=>$('set').hidden=true;
-$('sets').onclick=async()=>{const k=$('key').value.trim();if(!k){$('setmsg').textContent='Chưa có khóa mới để lưu.';return}try{localStorage.khoa=k}catch{$('setmsg').textContent='Trình duyệt không cho lưu. Tắt chế độ riêng tư rồi thử lại.';return}
-  wire();$('key').value='';$('setd').hidden=false;$('setmsg').textContent='Đang thử khóa…';try{await claude('Trả lời đúng một chữ: OK');$('setmsg').textContent='Khóa dùng được. Đóng lại rồi mở camera nhé.'}catch(e){$('setmsg').textContent=e.code==='no_money'?'Khóa đúng nhưng tài khoản Claude Console hết tiền, nạp thêm nhé.':e.code==='not_granted'?'Khóa không đúng hoặc chưa được bật. Kiểm tra lại.':e.code==='rate_limited'?'Khóa đúng nhưng đang hết lượt, chờ chút.':'Đã lưu, nhưng chưa thử được. Kiểm tra mạng.'}};
-$('setd').onclick=()=>{try{delete localStorage.khoa}catch{}wire();$('setd').hidden=true;$('setmsg').textContent='Đã xóa khóa khỏi máy này.'};
+try{delete localStorage.khoa;delete localStorage.gemini}catch{}
 // bảng chia sẻ của iPhone có mục Lưu hình ảnh, vào thẳng app Ảnh
 const asFiles=l=>l.map((it,i)=>new File([it.out],`anh-${stamp(new Date(it.id||Date.now()))}-${i+1}.jpg`,{type:'image/jpeg'}));
 const canShare=f=>{try{return!!navigator.canShare?.({files:f})}catch{return false}};
 $('save').onclick=async()=>{const it=item,f=asFiles([it]),say=t=>$('savemsg').textContent=t;const ok=()=>{if(it.id){it.saved=true;persist(it)}};
   if(canShare(f)){try{await navigator.share({files:f});ok();say('Xong. Nếu bạn đã chọn Lưu hình ảnh thì tấm này nằm trong app Ảnh.')}catch(e){say(e.name==='AbortError'?'Chưa lưu. Bấm lại rồi chọn Lưu hình ảnh.':'Chưa lưu được. Nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.')}return}
   await dl.save({filename:f[0].name,data:it.out});ok();say('Đã tải về máy.')};
-$('ask').onclick=async()=>{if(!sample){settings();return}const my=ctl=new AbortController,box=$('ai');$('ask').disabled=true;box.hidden=false;box.textContent='Claude đang xem ảnh…';
-  try{const k=Math.min(1,1024/Math.max(shot.width,shot.height)),c=document.createElement('canvas');c.width=shot.width*k;c.height=shot.height*k;c.getContext('2d').drawImage(shot,0,0,c.width,c.height);
-    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
-    const r=await sample('Bạn là thợ chụp ảnh thân thiện. Người dùng vừa chụp thử tấm này (kiểu: '+poses[pose][0]+') bằng điện thoại và sắp chụp lại. AN TOÀN TRÊN HẾT, quan trọng hơn ảnh đẹp: bạn chỉ thấy phía trước máy, không thấy sau lưng và hai bên người chụp. Không bao giờ bảo người chụp hay người mẫu bước xuống lòng đường, đứng giữa đường hay dải phân cách, tới sát mép nước, bờ vực, lan can, mái nhà, đường ray, hay leo trèo. Nếu thấy lòng đường, xe cộ, dải phân cách, hoặc có vẻ người chụp đang đứng ở chỗ đó, thì việc phải nhắc đầu tiên là: vào lề an toàn rồi chụp. Ở gần đường, nước hay chỗ cao thì không bảo tiến hay lùi, mà dùng zoom, xoay máy, nâng hạ máy hoặc chọn góc từ vỉa hè. Chỗ khác nếu bảo lùi thì kèm chữ nhìn sau lưng. Chủ thể đã đủ lớn và rõ thì đừng bảo lại gần; nhà cửa, công trình thường nên lấy trọn, có khoảng thở quanh mái, chứ không cần gần hơn. Nguyên tắc: ưu tiên sửa ánh sáng trước, rồi góc máy, rồi bố cục. Chân dung máy ngang mắt, nửa người ngang ngực, toàn thân ngang eo; ban ngày lùi ra zoom 2x để đỡ méo, ban đêm thì bước lại gần chứ đừng zoom và dùng đèn cửa tiệm, biển hiệu rọi vào mặt; nhóm đông máy hơi dưới cằm, không ai sát mép; không cắt ngang khớp; để ý vật mọc sau đầu. Món ăn lấy sáng từ bên hông hoặc phía sau, cả bàn chụp từ trên xuống, đa số món 45 độ, món nhiều tầng chụp ngang. Cảnh: chân trời thẳng ở một phần ba khung, có tiền cảnh hoặc đường dẫn, có người để thấy độ lớn. Đồng ruộng, cánh đồng: hạ thấp máy, tìm bờ ruộng hay hàng lúa dẫn mắt, thêm điểm nhấn như cây, chòi, người. Sông hồ: mép nước ngang, tìm bóng phản chiếu. Con đường: đường dẫn vào sâu. Công trình: cân giữa, dựng thẳng máy. Đêm: tránh để đèn sáng gắt gần giữa khung. Lỗi người mới hay mắc, kiểm kỹ từng cái: đồ thừa trên bàn chiếm phần dưới khung; máy cao hơn mắt chúc xuống; người nằm thấp trong khung mà trời hay trần chiếm nửa trên; cột mọc sau đầu; người lạ ở mép; ống góc rộng 0.5x làm chân tay kéo dài hoặc người bị nghiêng ở mép; đèn trần tạo bóng tóc trên mặt; đèn bị loé, hình đục do ống kính bẩn. Chọn lỗi nặng nhất để nói trước. Chỉ nói điều nhìn thấy trong hình, không chắc thì đừng đoán. Trả lời tiếng Việt, văn bản thuần không markdown, dưới 90 từ: một điểm đang tốt, rồi tối đa 3 việc cụ thể cần làm ngay cho tấm sau (người chụp đứng đâu, cao thấp máy, ánh sáng, bố cục, tạo dáng nếu có người, bày món nếu là đồ ăn). Chỉ nói về cách chụp, không nhận xét ngoại hình hay đoán danh tính.',{images:[b],signal:my.signal,modelTier:'default',onText:({text})=>{if(my===ctl)box.textContent=text}});
-    if(my===ctl)box.textContent=r.text}
-  catch(e){if(my===ctl&&!my.signal.aborted)box.textContent=e.code==='rate_limited'?'Đang hết lượt, lát nữa thử lại nhé.':'Chưa hỏi được Claude, kiểm tra mạng rồi thử lại.'}
-  if(my===ctl)$('ask').disabled=false};
 
-function label(){$('coach').textContent=cc||want?'Đang nhìn…':sample?'Nhìn lại':'Nối Claude';$('coach').setAttribute('aria-pressed',!!(cc||want))}
-$('coach').onclick=()=>{if(!sample){settings();return}if(cc||want)return;said='';coolT=0;more=0;want=true;label()};
-function apply(t){const h=t.match(/^#?\s*sang\s*=\s*([+\-−]?\d)\D*?am\s*=\s*([+\-−]?\d)\D*?zoom\s*=\s*(\d)/i);if(!h)return;
-  const num=x=>+x.replace('−','-'),d=[];const e=clamp(num(h[1]),hwEv()?-3:-2,3),z=num(h[3]);wb=clamp(num(h[2]),-3,3);
-  if(!lockEv&&e!==n5)setEv(e);if(!lockZoom&&(z===1||z===2)&&z!==zoom){const f=z/zoom;setZoom(z);autoZ=z===2;holdT=Date.now()+500;
-    // đoán khung cũ sẽ trông thế nào sau khi zoom, để vẫn nhận ra nếu đổi cảnh thật
-    if(f>1&&seenG)seen=coarse(seenG.map((_,i)=>{const x=i%120,y=i/120|0;return seenG[Math.round(80+(y-80)/f)*120+Math.round(60+(x-60)/f)]}));else{seen=null}}
-  if(n5)d.push(n5<0?'giảm sáng':'tăng sáng');if(wb)d.push(wb<0?'bớt vàng':'thêm ấm');if(zoom===2&&!lockZoom)d.push('zoom 2x');done=d.length?'App đã tự '+d.join(', '):'';paint()}
-async function look4me(now){const my=cc=new AbortController,was=said;asks++;askT=Date.now();seen=now;seenG=prev;const back=lastBack;let set=false;
-  const read=(text,end)=>{const t=text.trim(),n=t.indexOf('\n'),head=/^#?\s*sang\s*=/i.test(t);if(head&&n<0&&!end)return;if(head&&!set){set=true;apply(t)}
-    const L=(head?n<0?'':t.slice(n+1):t).split('\n').map(x=>x.trim()).filter(Boolean);if(!end&&(!head||L.length<2))return;
-    said=!L.length||/^ok\b/i.test(L[0])?'ok':L.slice(0,2).join('\n').slice(0,170);fresh=false};
-  try{const q=crop(v.videoWidth,v.videoHeight,hwZoom?1:zoom),c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d'),f=gain(soft());x.drawImage(v,...q,0,0,480,640);if(f<1){x.fillStyle=`rgba(0,0,0,${1-f})`;x.fillRect(0,0,480,640)}else if(f>1){x.globalCompositeOperation='lighter';x.globalAlpha=f-1;x.drawImage(v,...q,0,0,480,640)}
-    const b=await new Promise(z=>c.toBlob(z,'image/jpeg',.75));
-    const a=await sample('Bạn là thợ chụp ảnh đứng cạnh một người mới tập chụp bằng điện thoại. Đây là khung hình họ đang ngắm, kiểu "'+poses[pose][0]+'". Nếu cảnh thật khác kiểu đã chọn thì góp ý theo cảnh thật nhìn thấy. AN TOÀN TRÊN HẾT, quan trọng hơn ảnh đẹp: bạn chỉ thấy phía trước máy, không thấy sau lưng và hai bên người chụp. Không bao giờ bảo người chụp hay người mẫu bước xuống lòng đường, đứng giữa đường hay dải phân cách, tới sát mép nước, bờ vực, lan can, mái nhà, đường ray, hay leo trèo. Nếu thấy lòng đường, xe cộ, dải phân cách, hoặc có vẻ người chụp đang đứng ở chỗ đó, thì việc phải nhắc đầu tiên là: vào lề an toàn rồi chụp. Ở gần đường, nước hay chỗ cao thì không bảo tiến hay lùi, mà dùng zoom, xoay máy, nâng hạ máy hoặc chọn góc từ vỉa hè. Chỗ khác nếu bảo lùi thì kèm chữ nhìn sau lưng. Chủ thể đã đủ lớn và rõ thì đừng bảo lại gần; nhà cửa, công trình thường nên lấy trọn, có khoảng thở quanh mái, chứ không cần gần hơn. Nguyên tắc: ưu tiên sửa ánh sáng trước, rồi góc máy, rồi bố cục. Chân dung máy ngang mắt, nửa người ngang ngực, toàn thân ngang eo; ban ngày lùi ra zoom 2x để đỡ méo, ban đêm thì bước lại gần chứ đừng zoom và dùng đèn cửa tiệm, biển hiệu rọi vào mặt; nhóm đông máy hơi dưới cằm, không ai sát mép; không cắt ngang khớp; để ý vật mọc sau đầu. Món ăn lấy sáng từ bên hông hoặc phía sau, cả bàn chụp từ trên xuống, đa số món 45 độ, món nhiều tầng chụp ngang. Cảnh: chân trời thẳng ở một phần ba khung, có tiền cảnh hoặc đường dẫn, có người để thấy độ lớn. Đồng ruộng, cánh đồng: hạ thấp máy, tìm bờ ruộng hay hàng lúa dẫn mắt, thêm điểm nhấn như cây, chòi, người. Sông hồ: mép nước ngang, tìm bóng phản chiếu. Con đường: đường dẫn vào sâu. Công trình: cân giữa, dựng thẳng máy. Đêm: tránh để đèn sáng gắt gần giữa khung. Lỗi người mới hay mắc, kiểm kỹ từng cái: đồ thừa trên bàn chiếm phần dưới khung; máy cao hơn mắt chúc xuống; người nằm thấp trong khung mà trời hay trần chiếm nửa trên; cột mọc sau đầu; người lạ ở mép; ống góc rộng 0.5x làm chân tay kéo dài hoặc người bị nghiêng ở mép; đèn trần tạo bóng tóc trên mặt; đèn bị loé, hình đục do ống kính bẩn. Chọn lỗi nặng nhất để nói trước. Chỉ nói điều nhìn thấy trong hình, không chắc thì đừng đoán. '+(back&&poses[pose][2]!=='v'?'Máy đo thấy khung đang NGƯỢC SÁNG: phía sau sáng, chủ thể tối. Nếu nhìn hình thấy đúng vậy thì phải nhắc chuyện này đầu tiên, chỉ rõ đổi chỗ đứng thế nào, trước cả đồ thừa trên bàn. ':'')+(was&&was!=='ok'?'Lần trước bạn đã nhắc: "'+was.replace(/\n/g,' ')+'". Nếu họ sửa rồi thì chuyển sang lỗi khác hoặc OK, đừng lặp lại. ':'')+'App TỰ chỉnh được độ sáng, ám màu và zoom, nên TUYỆT ĐỐI không nhắc người chụp mấy việc đó mà ghi vào dòng đầu. Trả lời tiếng Việt, văn bản thuần, đúng dạng sau. Dòng đầu: #sang=S am=A zoom=Z, trong đó S là mức sáng nên dùng từ -3 đến 3 (0 là không chỉnh, hiện đang ở '+n5+'), A từ -3 (bớt vàng nhiều) đến 3 (thêm ấm), giữ 0 nếu màu đẹp hoặc là hoàng hôn, Z là 1 hoặc 2 (hiện '+zoom+'; dùng 2 khi chủ thể còn nhỏ mà lại gần không an toàn; ban đêm chỉ dùng 2 vì lý do đó). Dòng hai: đúng MỘT việc quan trọng nhất mà chỉ tay người làm được: dẹp đồ, đổi chỗ đứng, đổi hướng máy, nâng hạ máy, tiến lùi ở chỗ an toàn. Dưới 12 từ, gọi tên thứ cụ thể thấy trong hình. Nếu khung đã ổn, chỉ còn lỗi nhỏ, thì dòng hai chỉ ghi OK. Dòng ba, chỉ khi có người và cần đổi dáng: Nói: "câu dưới 10 từ, như ngước mặt lên chút". Không nhắc chạm lấy nét, khóa sáng, HDR, flash, 0.5x, chế độ chân dung vì app không có. Không nhận xét ngoại hình, không đoán danh tính.',{images:[b],signal:my.signal,modelTier:'default',cache:false,onText:({text})=>{if(my===cc)read(text,false)}});
-    if(my!==cc)return;read(a.text,true)}
-  catch(e){if(my!==cc)return;fresh=false;if(e.code==='rate_limited'||e.code==='not_granted'||e.code==='no_money'){auto=false;said=e.code==='no_money'?'Tài khoản Claude Console hết tiền. Cứ chụp bình thường.':e.code==='rate_limited'?'Claude đang hết lượt, một phút nữa tự nhìn lại. Cứ chụp bình thường.':'Khóa Claude chưa đúng. Vào Cài đặt Claude kiểm tra.';coolT=e.code==='rate_limited'?Date.now()+6e4:1/0}else{said='Chưa hỏi được Claude, lát nữa tự thử lại. Cứ chụp bình thường.';coolT=Date.now()+15e3}}
-  if(my===cc){cc=null;label()}}
+// ---- mắt của app: chạy ngay trong máy, không gửi ảnh đi đâu
+async function loadEyes(){if(eyes==='ok'||eyes==='tai')return;eyes='tai';
+  try{const{Human}=await import('./human.esm.js');human=new Human({backend:'webgl',modelBasePath:'./',cacheModels:false,cacheSensitivity:0,debug:false,async:true,filter:{enabled:false},gesture:{enabled:false},
+    face:{enabled:true,detector:{modelPath:'blazeface.json',maxDetected:4,minConfidence:.4,rotation:false},mesh:{enabled:true,modelPath:'facemesh.json'},iris:{enabled:false},emotion:{enabled:false},description:{enabled:false},antispoof:{enabled:false},liveness:{enabled:false}},
+    body:{enabled:false},hand:{enabled:false},segmentation:{enabled:false},object:{enabled:true,modelPath:'centernet.json',minConfidence:.25,maxDetected:20}});
+    const c=document.createElement('canvas');c.width=480;c.height=640;c.getContext('2d').fillRect(0,0,480,640);const t=await human.detect(c);if(t.error)throw t.error;eyes='ok'}
+  catch(e){eyes='hong';human=null;console.warn('eyes',e)}}
+const TEN={bottle:'chai lon',cup:'ly','wine glass':'ly',bowl:'chén',fork:'muỗng nĩa',knife:'muỗng nĩa',spoon:'muỗng nĩa','cell phone':'điện thoại',remote:'đồ lặt vặt',scissors:'đồ lặt vặt'};
+const XE=['car','bus','truck','motorcycle','train'],MON=['bowl','cup','pizza','cake','sandwich','donut','hot dog','banana','apple','orange','broccoli','carrot','wine glass'];
+async function scan(src,rect){const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,...rect,0,0,480,640);
+  const q=await human.detect(c);if(q.error)throw q.error;const O=q.object.map(o=>({t:o.label,s:o.score,x:o.boxRaw[0],y:o.boxRaw[1],w:o.boxRaw[2],h:o.boxRaw[3]}));
+  const f=q.face.map(f=>({s:f.score,x:f.boxRaw[0],y:f.boxRaw[1],w:f.boxRaw[2],h:f.boxRaw[3],up:(f.rotation?.angle?.pitch||0)*57.3,turn:(f.rotation?.angle?.yaw||0)*57.3})).filter(f=>f.s>.5).sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+  if(f){const X=clamp(f.x*480|0,0,470),Y=clamp(f.y*640|0,0,630),d=x.getImageData(X,Y,Math.max(4,Math.min(480-X,f.w*480|0)),Math.max(4,Math.min(640-Y,f.h*640|0))).data;let n=0;for(let i=0;i<d.length;i+=4)n+=.299*d[i]+.587*d[i+1]+.114*d[i+2];f.lum=n/(d.length/4)}
+  return advise(O,f)}
+// luật nhắc, xếp từ nặng tới nhẹ. Rỗng: không có gì để nói; ['ok']: khung chụp người đã ổn
+function advise(O,f){const P=poses[pose],k=P[2],ten=P[0],out=[],say=t=>out.push(t),area=o=>o.w*o.h,mx=o=>o.x+o.w/2,my=o=>o.y+o.h/2,side=o=>mx(o)<.5?'bên trái':'bên phải';
+  const men=O.filter(o=>o.t==='person'&&o.s>.35&&area(o)>.02).sort((a,b)=>area(b)-area(a)),near=O.filter(o=>XE.includes(o.t)&&o.s>.35&&(area(o)>.06||o.h>.28))[0];
+  if(near&&k!=='f'&&k!=='o')say('Xe đang ở gần. Vào hẳn trong lề rồi hãy chụp.');
+  if(k==='p'||k==='s'){
+    const many=ten==='Hai người'||ten==='Nhóm đông',M=(f&&men.find(o=>f.x+f.w/2>o.x&&f.x+f.w/2<o.x+o.w&&f.y+f.h/2>o.y&&f.y+f.h/2<o.y+o.h))||(f?{x:f.x-f.w*.5,y:f.y-f.h*.2,w:f.w*2,h:Math.min(1-f.y,f.h*(ten==='Toàn thân'?7:4))}:men[0]);
+    if(!M){say('Chưa thấy người trong khung. Đưa người mẫu vào khung nét đứt.');return out}
+    if(many&&men.length<2)say('Mới thấy một người. Lùi máy ra cho đủ người, nhớ nhìn sau lưng.');
+    const hy=f?f.y+f.h/2:M.y+M.h*.12;
+    if(f?f.y<.03:M.y<.008)say('Đầu sát mép trên. Hướng máy lên một chút.');
+    const junk=O.filter(o=>TEN[o.t]&&o.s>.28&&my(o)>.52),J=junk.reduce((a,o)=>a+area(o),0);
+    if(junk.length&&J>.018)say('Dẹp '+[...new Set(junk.map(o=>TEN[o.t]))].slice(0,3).join(', ')+' ra khỏi khung, hoặc nâng máy lên lấy từ mép bàn.');
+    if(ten==='Toàn thân'){if(M.y+M.h>.985)say('Chân bị cắt. Hướng máy xuống, hoặc nhìn sau lưng rồi lùi ra.');else if(M.h<.5)say('Người còn nhỏ. Bước lại gần hoặc zoom 2x.')}
+    if(ten==='Chân dung'&&f&&f.h<.15)say('Mặt còn nhỏ trong khung. Bước lại gần một chút.');
+    else if(k==='p'&&!many&&ten!=='Toàn thân'&&M.h<.38)say('Người còn nhỏ trong khung. Bước lại gần một chút.');
+    if(k==='p'&&(ten==='Toàn thân'?M.y>.33:hy>.46))say('Phía trên đầu trống nhiều. Hướng máy xuống cho người cao lên trong khung.');
+    if(f&&f.lum<62)say('Mặt đang tối.\nNói: "Quay mặt về phía đèn chút nha"');
+    if(f&&f.up>12&&Math.abs(f.turn)<28)say('Mặt đang cúi.\nNói: "Ngước mặt lên chút nha"');
+    if(!many&&k==='p'&&(mx(M)<.2||mx(M)>.8))say('Người sát mép '+side(M).replace('bên ','')+'. Xoay máy qua '+side(M)+' một chút.');
+    const lạ=O.filter(o=>{if(o.t!=='person'||o===M||o.s<.32||o.h<.14)return false;const w=Math.min(o.x+o.w,M.x+M.w)-Math.max(o.x,M.x),h=Math.min(o.y+o.h,M.y+M.h)-Math.max(o.y,M.y);return!(w>0&&h>0&&w*h>area(o)*.5)}).sort((a,b)=>area(b)-area(a))[0];
+    if(lạ&&!many)say('Có người khác '+side(lạ)+'. Đợi họ đi qua hoặc xoay máy tránh ra.');
+    if(!out.length)say('ok');return out}
+  const crowd=men.find(o=>o.h>.22);
+  if(k==='f'){const j=O.filter(o=>['cell phone','remote','scissors',...(ten==='Đồ uống'?[]:['bottle'])].includes(o.t)&&o.s>.3)[0],m=O.filter(o=>MON.includes(o.t)&&o.s>.3).sort((a,b)=>area(b)-area(a))[0];
+    if(j)say('Dẹp '+TEN[j.t]+' '+side(j)+' ra khỏi khung.');if(ten==='Một món'&&m&&area(m)<.07)say('Món còn nhỏ. Đưa máy lại gần.');if(crowd)say('Có người lọt vào khung '+side(crowd)+'. Chụp cúi máy xuống bàn hơn.')}
+  if(k==='v'&&crowd)say('Có người lọt vào khung '+side(crowd)+'. Đợi họ đi qua, hoặc chọn kiểu Người với cảnh.');
+  return out}
+async function glance(now){if(eyes!=='ok'){if(eyes==='')loadEyes();return}
+  seeing=true;const id=run;try{const a=(await scan(v,crop(v.videoWidth,v.videoHeight,hwZoom?1:zoom)))[0]||'';
+    if(id!==run)return;hits=a===like?hits+1:1;like=a;if(!seen||hits>1||!said){said=a;seen=now}}
+  catch(e){eyes='hong';human=null}finally{seeing=false;seeT=Date.now()}}
+
 
 function chips(id,arr,cur,fn){$(id).replaceChildren(...arr.map((a,i)=>{const b=document.createElement('button');b.textContent=a[0];b.setAttribute('aria-pressed',i===cur);b.onclick=()=>fn(i);return b}))}
-function setPose(i,go){pose=i;cc?.abort();cc=null;said='';seen=null;const P=poses[i];$('sil').setAttribute('d',P[1]);$('kind').textContent='Kiểu: '+P[0];$('kinds').hidden=true;
+function setPose(i,go){pose=i;said='';seen=null;like='';hits=0;const P=poses[i];$('sil').setAttribute('d',P[1]);$('kind').textContent='Kiểu: '+P[0];$('kinds').hidden=true;
   try{localStorage.kieu=P[0]}catch{}
   const f=P[5]||(go?'environment':facing);if(f!==facing){facing=f;if(go)start()}}
 $('list').innerHTML=groups.map(([t,k])=>`<h2>${t}</h2><div class="tiles">${poses.map((P,i)=>P[2]===k?`<button data-i="${i}"><svg viewBox="0 0 300 400" aria-hidden="true"><path d="${P[1]}"/></svg>${P[0]}</button>`:'').join('')}</div>`).join('');
