@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <title>Hết Bị Chê</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: mediastream:; connect-src 'self' https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: mediastream:; connect-src 'self' https://api.anthropic.com https://fonts.googleapis.com https://fonts.gstatic.com">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hết Bị Chê"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1c0a21"><meta name="robots" content="noindex">
@@ -47,16 +47,17 @@ button:disabled{opacity:.5}
 <label class="btn" for="lib">Chấm ảnh có sẵn</label><input id="lib" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
 <button id="toalbum" hidden></button>
 </div><p id="msg" role="status" style="margin-top:14px"></p>
-<p class="note">Ảnh nằm trên máy bạn. Khi camera mở và đã nối Gemini, mỗi lần bạn giữ yên máy ở cảnh mới, app tự gửi một khung hình nhỏ cho Gemini của Google để nhắc. Tắt được trong Cài đặt Gemini.</p>
-<button id="cfg">Cài đặt Gemini</button></div>
+<p class="note">Ảnh nằm trên máy bạn. Khi camera mở và đã nối Claude, mỗi lần bạn giữ yên máy ở cảnh mới, app tự gửi một khung hình nhỏ cho Claude để nhắc. Tắt được trong Cài đặt Claude.</p>
+<button id="cfg">Cài đặt Claude</button></div>
 </main>
 <style>#set{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px 32px}#set>div{max-width:520px;margin:auto;display:grid;gap:14px}#set h2{margin:0;font-size:26px}#set p,#set ol{margin:0}#set ol{padding-left:22px}#set a{color:var(--butter)}#set input{width:100%;font:16px inherit;font-family:inherit;padding:14px;border-radius:12px;border:2px solid #7d4b80;background:#1c0a21;color:var(--ink)}</style>
-<div id="set" role="dialog" aria-modal="true" aria-label="Cài đặt Gemini" hidden><div><h2>Nối với Gemini</h2>
-<ol><li>Vào <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, tạo khóa API.</li><li>Dán khóa vào ô dưới rồi bấm Lưu.</li></ol>
-<label for="key">Khóa API Gemini</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán khóa vào đây">
+<div id="set" role="dialog" aria-modal="true" aria-label="Cài đặt Claude" hidden><div><h2>Nối với Claude</h2>
+<p>Không dán khóa thì app không gửi ảnh đi đâu, vẫn canh khung và báo tối, ngược sáng, rung tay.</p>
+<ol><li>Vào <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>, nạp ít tiền và đặt giới hạn chi tiêu.</li><li>Tạo khóa API, dán vào ô dưới rồi bấm Lưu.</li></ol>
+<label for="key">Khóa API Claude</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán khóa vào đây">
 <div class="two"><button id="setx">Đóng</button><button class="main" id="sets">Lưu</button></div><p id="setmsg" role="status"></p>
 <p class="note">Khóa chỉ lưu trong trình duyệt này, không nằm trong mã nguồn. Đừng gửi khóa cho ai.</p>
-<p class="note">Gói miễn phí của Google được dùng ảnh gửi lên để cải thiện sản phẩm của họ. App tự gửi khi camera đang mở, nên hỏi người trong hình trước và tắt “Tự nhìn” khi chụp cảnh riêng tư. Không muốn vậy thì dùng gói trả phí.</p>
+<p class="note">Khi đã có khóa và camera đang mở, app tự gửi khung hình nhỏ cho Claude mỗi lần gặp cảnh mới. Hỏi người trong hình trước, và tắt “Tự nhìn” khi chụp cảnh riêng tư.</p>
 <button id="seta" aria-pressed="true">Tự nhìn: bật</button>
 <button id="setd">Xóa khóa khỏi máy này</button></div></div>
 
@@ -101,7 +102,7 @@ button:disabled{opacity:.5}
 <div class="two"><button id="again">Quay lại</button><button class="main" id="save">Lưu ảnh này</button></div>
 <p class="note" id="savemsg" role="status" style="margin:0">Hoặc nhấn giữ vào ảnh để lưu.</p>
 <h2 id="verdict"></h2><ul id="checks"></ul>
-<button id="ask">Nhờ Gemini góp ý</button><div id="ai" hidden role="status"></div>
+<button id="ask">Nhờ Claude góp ý</button><div id="ai" hidden role="status"></div>
 <button id="del">Xóa ảnh này</button>
 </section>
 
@@ -219,7 +220,7 @@ function tick(){
   const wait1=(want||cc)&&!said,f2=said&&said!=='ok';
   $('tip').textContent=(f2?said:bad?bad.t:said==='ok'?'Đẹp rồi, chụp đi!':wait1?'Đang nhìn cảnh này…':P[3])+(done&&said?'\n('+done+')':'');$('tip').className=f2||bad?'bad':'';
   calm=m.shake<9?calm+1:0;
-  // Gemini tự nhìn: mỗi cảnh một lần khi máy đã yên, thêm tối đa 2 lần nếu bạn đã sửa theo lời nhắc
+  // Claude tự nhìn: mỗi cảnh một lần khi máy đã yên, thêm tối đa 2 lần nếu bạn đã sửa theo lời nhắc
   const T=Date.now();if(coolT&&T>coolT){coolT=0;said='';seen=null}
   const redo=seen&&f2&&more<2&&T-askT>5000&&(gap>CUT*.55||now.some((x,i)=>Math.abs(x-seen[i])>14));
   if(!cc&&!again&&T>holdT&&(want&&calm>=2||autoOn&&sample&&!coolT&&calm>=4&&T-askT>4500&&(!seen||redo))){if(redo)more++;want=false;look4me(now)}
@@ -325,7 +326,7 @@ $('all').onclick=async()=>{const say=t=>$('allmsg').textContent=t;
 
 async function open1(it){try{result(it,await toCanvas(it.raw))}catch{$('allmsg').textContent='Không mở được ảnh này.'}}
 function result(it,c){item=it;$('evres').querySelector('span').textContent=sign(it.adj||0);shot=c;look=it.look;chips('looks2',looks,look,setLook);ctl?.abort();$('ai').hidden=true;$('ask').disabled=false;$('del').hidden=!it.id;$('del').textContent='Xóa ảnh này';$('savemsg').textContent='Muốn vào thẳng app Ảnh: nhấn giữ vào ảnh, chọn Lưu vào Ảnh.'+(it.id?` Tấm này ${c.width}×${c.height}, ${it.how==='photo'?'ảnh tĩnh từ camera':it.how==='native'?'chụp bằng camera máy':'cắt từ video'}.`:'');
-  const a=judge(it.m,false).filter(x=>x.bad);$('verdict').textContent=a.length?`Còn ${a.length} chỗ nên sửa`:'Ánh sáng ổn, còn bố cục thì nhờ Gemini xem';
+  const a=judge(it.m,false).filter(x=>x.bad);$('verdict').textContent=a.length?`Còn ${a.length} chỗ nên sửa`:'Ánh sáng ổn, còn bố cục thì nhờ Claude xem';
   $('checks').replaceChildren(...a.map(x=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='Sửa: ';l.append(b,x.t);return l}));
   show('res');render(false)}
 let rn=0;
@@ -342,38 +343,38 @@ async function render(changed){const id=++rn,it=item;$('save').disabled=true;
 $('again').onclick=()=>{ctl?.abort();shot.width=0;if(item.id)album();else show('home')};
 
 const dl={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};
-let sample=null;const MODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
-const getKey=()=>{try{return localStorage.gemini||''}catch{return''}};
+let sample=null;const MODEL='claude-haiku-5-5';
+const getKey=()=>{try{return localStorage.khoa||''}catch{return''}};
 const b64=b=>new Promise((y,n)=>{const f=new FileReader;f.onload=()=>y(f.result.split(',')[1]);f.onerror=n;f.readAsDataURL(b)});
-async function gemini(prompt,{images=[],signal}={}){const key=getKey(),parts=[{text:prompt}];for(const b of images)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(b)}});
-  let think=true,at=0;for(let go=0;go<4;go++){const t=AbortSignal.timeout?AbortSignal.timeout(25e3):null,sig=t&&AbortSignal.any&&signal?AbortSignal.any([t,signal]):signal;
-    const q=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[at]}:generateContent`,{method:'POST',signal:sig,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{maxOutputTokens:1024,...(think?{thinkingConfig:{thinkingLevel:'low'}}:{})}})});
-    const j=await q.json().catch(()=>({}));if(q.ok){const text=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(!text)throw{code:'empty'};return{text}}
-    const why=JSON.stringify(j);if(q.status===401||q.status===403||/API.?key/i.test(why))throw{code:'not_granted'};
-    if(q.status===400&&think){think=false;continue}if((q.status===404||q.status===429||q.status===503)&&at<MODELS.length-1){at++;continue}
-    throw{code:q.status===429?'rate_limited':'failed'}}throw{code:'failed'}}
-const wire=()=>{coolT=0;sample=getKey()?gemini:null};wire();
+async function claude(prompt,{images=[],signal}={}){const key=getKey(),content=[];for(const b of images)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(b)}});content.push({type:'text',text:prompt});
+  let low=true;for(let go=0;go<2;go++){const t=AbortSignal.timeout?AbortSignal.timeout(25e3):null,sig=t&&AbortSignal.any&&signal?AbortSignal.any([t,signal]):signal;
+    const q=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:sig,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:2000,messages:[{role:'user',content}],...(low?{output_config:{effort:'low'}}:{})})});
+    const j=await q.json().catch(()=>({}));if(q.ok){const text=(j.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('').trim();if(!text)throw{code:'empty'};return{text}}
+    const why=j.error?.message||'';if(/credit|billing/i.test(why)||q.status===402)throw{code:'no_money'};if(q.status===401||q.status===403)throw{code:'not_granted'};
+    if(q.status===400&&low){low=false;continue}throw{code:q.status===429?'rate_limited':'failed'}}}
+try{delete localStorage.gemini}catch{}
+const wire=()=>{coolT=0;sample=getKey()?claude:null};wire();
 const settings=()=>{$('set').hidden=false;$('key').value='';$('key').placeholder=getKey()?'Đã có khóa. Dán khóa mới để thay':'Dán khóa vào đây';$('setmsg').textContent='';$('setd').hidden=!getKey()};
 $('seta').onclick=()=>{autoOn=!autoOn;try{localStorage.tunhin=autoOn?'1':'0'}catch{}auto1()};const auto1=()=>{$('seta').textContent='Tự nhìn: '+(autoOn?'bật':'tắt');$('seta').setAttribute('aria-pressed',autoOn)};auto1();
 $('cfg').onclick=settings;$('setx').onclick=()=>$('set').hidden=true;
-$('sets').onclick=async()=>{const k=$('key').value.trim();if(!k){$('setmsg').textContent='Chưa có khóa mới để lưu.';return}try{localStorage.gemini=k}catch{$('setmsg').textContent='Trình duyệt không cho lưu. Tắt chế độ riêng tư rồi thử lại.';return}
-  wire();$('key').value='';$('setd').hidden=false;$('setmsg').textContent='Đang thử khóa…';try{await gemini('Trả lời đúng một chữ: OK');$('setmsg').textContent='Khóa dùng được. Đóng lại rồi mở camera nhé.'}catch(e){$('setmsg').textContent=e.code==='not_granted'?'Khóa không đúng hoặc chưa được bật. Kiểm tra lại.':e.code==='rate_limited'?'Khóa đúng nhưng đang hết lượt, chờ chút.':'Đã lưu, nhưng chưa thử được. Kiểm tra mạng.'}};
-$('setd').onclick=()=>{try{delete localStorage.gemini}catch{}wire();$('setd').hidden=true;$('setmsg').textContent='Đã xóa khóa khỏi máy này.'};
+$('sets').onclick=async()=>{const k=$('key').value.trim();if(!k){$('setmsg').textContent='Chưa có khóa mới để lưu.';return}try{localStorage.khoa=k}catch{$('setmsg').textContent='Trình duyệt không cho lưu. Tắt chế độ riêng tư rồi thử lại.';return}
+  wire();$('key').value='';$('setd').hidden=false;$('setmsg').textContent='Đang thử khóa…';try{await claude('Trả lời đúng một chữ: OK');$('setmsg').textContent='Khóa dùng được. Đóng lại rồi mở camera nhé.'}catch(e){$('setmsg').textContent=e.code==='no_money'?'Khóa đúng nhưng tài khoản Claude Console hết tiền, nạp thêm nhé.':e.code==='not_granted'?'Khóa không đúng hoặc chưa được bật. Kiểm tra lại.':e.code==='rate_limited'?'Khóa đúng nhưng đang hết lượt, chờ chút.':'Đã lưu, nhưng chưa thử được. Kiểm tra mạng.'}};
+$('setd').onclick=()=>{try{delete localStorage.khoa}catch{}wire();$('setd').hidden=true;$('setmsg').textContent='Đã xóa khóa khỏi máy này.'};
 // bảng chia sẻ của iPhone có mục Lưu hình ảnh, vào thẳng app Ảnh
 const asFiles=l=>l.map((it,i)=>new File([it.out],`anh-${stamp(new Date(it.id||Date.now()))}-${i+1}.jpg`,{type:'image/jpeg'}));
 const canShare=f=>{try{return!!navigator.canShare?.({files:f})}catch{return false}};
 $('save').onclick=async()=>{const it=item,f=asFiles([it]),say=t=>$('savemsg').textContent=t;const ok=()=>{if(it.id){it.saved=true;persist(it)}};
   if(canShare(f)){try{await navigator.share({files:f});ok();say('Xong. Nếu bạn đã chọn Lưu hình ảnh thì tấm này nằm trong app Ảnh.')}catch(e){say(e.name==='AbortError'?'Chưa lưu. Bấm lại rồi chọn Lưu hình ảnh.':'Chưa lưu được. Nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.')}return}
   await dl.save({filename:f[0].name,data:it.out});ok();say('Đã tải về máy.')};
-$('ask').onclick=async()=>{if(!sample){settings();return}const my=ctl=new AbortController,box=$('ai');$('ask').disabled=true;box.hidden=false;box.textContent='Gemini đang xem ảnh…';
+$('ask').onclick=async()=>{if(!sample){settings();return}const my=ctl=new AbortController,box=$('ai');$('ask').disabled=true;box.hidden=false;box.textContent='Claude đang xem ảnh…';
   try{const k=Math.min(1,1024/Math.max(shot.width,shot.height)),c=document.createElement('canvas');c.width=shot.width*k;c.height=shot.height*k;c.getContext('2d').drawImage(shot,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
     const r=await sample('Bạn là thợ chụp ảnh thân thiện. Người dùng vừa chụp thử tấm này (kiểu: '+poses[pose][0]+') bằng điện thoại và sắp chụp lại. AN TOÀN TRÊN HẾT, quan trọng hơn ảnh đẹp: bạn chỉ thấy phía trước máy, không thấy sau lưng và hai bên người chụp. Không bao giờ bảo người chụp hay người mẫu bước xuống lòng đường, đứng giữa đường hay dải phân cách, tới sát mép nước, bờ vực, lan can, mái nhà, đường ray, hay leo trèo. Nếu thấy lòng đường, xe cộ, dải phân cách, hoặc có vẻ người chụp đang đứng ở chỗ đó, thì việc phải nhắc đầu tiên là: vào lề an toàn rồi chụp. Ở gần đường, nước hay chỗ cao thì không bảo tiến hay lùi, mà dùng zoom, xoay máy, nâng hạ máy hoặc chọn góc từ vỉa hè. Chỗ khác nếu bảo lùi thì kèm chữ nhìn sau lưng. Chủ thể đã đủ lớn và rõ thì đừng bảo lại gần; nhà cửa, công trình thường nên lấy trọn, có khoảng thở quanh mái, chứ không cần gần hơn. Nguyên tắc: ưu tiên sửa ánh sáng trước, rồi góc máy, rồi bố cục. Chân dung máy ngang mắt, nửa người ngang ngực, toàn thân ngang eo; ban ngày lùi ra zoom 2x để đỡ méo, ban đêm thì bước lại gần chứ đừng zoom và dùng đèn cửa tiệm, biển hiệu rọi vào mặt; nhóm đông máy hơi dưới cằm, không ai sát mép; không cắt ngang khớp; để ý vật mọc sau đầu. Món ăn lấy sáng từ bên hông hoặc phía sau, cả bàn chụp từ trên xuống, đa số món 45 độ, món nhiều tầng chụp ngang. Cảnh: chân trời thẳng ở một phần ba khung, có tiền cảnh hoặc đường dẫn, có người để thấy độ lớn. Đồng ruộng, cánh đồng: hạ thấp máy, tìm bờ ruộng hay hàng lúa dẫn mắt, thêm điểm nhấn như cây, chòi, người. Sông hồ: mép nước ngang, tìm bóng phản chiếu. Con đường: đường dẫn vào sâu. Công trình: cân giữa, dựng thẳng máy. Đêm: tránh để đèn sáng gắt gần giữa khung. Lỗi người mới hay mắc, kiểm kỹ từng cái: đồ thừa trên bàn chiếm phần dưới khung; máy cao hơn mắt chúc xuống; người nằm thấp trong khung mà trời hay trần chiếm nửa trên; cột mọc sau đầu; người lạ ở mép; ống góc rộng 0.5x làm chân tay kéo dài hoặc người bị nghiêng ở mép; đèn trần tạo bóng tóc trên mặt; đèn bị loé, hình đục do ống kính bẩn. Chọn lỗi nặng nhất để nói trước. Chỉ nói điều nhìn thấy trong hình, không chắc thì đừng đoán. Trả lời tiếng Việt, văn bản thuần không markdown, dưới 90 từ: một điểm đang tốt, rồi tối đa 3 việc cụ thể cần làm ngay cho tấm sau (người chụp đứng đâu, cao thấp máy, ánh sáng, bố cục, tạo dáng nếu có người, bày món nếu là đồ ăn). Chỉ nói về cách chụp, không nhận xét ngoại hình hay đoán danh tính.',{images:[b],signal:my.signal,modelTier:'default',onText:({text})=>{if(my===ctl)box.textContent=text}});
     if(my===ctl)box.textContent=r.text}
-  catch(e){if(my===ctl&&!my.signal.aborted)box.textContent=e.code==='rate_limited'?'Đang hết lượt, lát nữa thử lại nhé.':'Chưa hỏi được Gemini, kiểm tra mạng rồi thử lại.'}
+  catch(e){if(my===ctl&&!my.signal.aborted)box.textContent=e.code==='rate_limited'?'Đang hết lượt, lát nữa thử lại nhé.':'Chưa hỏi được Claude, kiểm tra mạng rồi thử lại.'}
   if(my===ctl)$('ask').disabled=false};
 
-function label(){$('coach').textContent=cc||want?'Đang nhìn…':sample?'Nhìn lại':'Nối Gemini';$('coach').setAttribute('aria-pressed',!!(cc||want))}
+function label(){$('coach').textContent=cc||want?'Đang nhìn…':sample?'Nhìn lại':'Nối Claude';$('coach').setAttribute('aria-pressed',!!(cc||want))}
 $('coach').onclick=()=>{if(!sample){settings();return}if(cc||want)return;said='';coolT=0;more=0;want=true;label()};
 function apply(t){const h=t.match(/^#?\s*sang\s*=\s*([+\-−]?\d)\D*?am\s*=\s*([+\-−]?\d)\D*?zoom\s*=\s*(\d)/i);if(!h)return;
   const num=x=>+x.replace('−','-'),d=[];const e=clamp(num(h[1]),hwEv()?-3:-2,3),z=num(h[3]);wb=clamp(num(h[2]),-3,3);
@@ -389,7 +390,7 @@ async function look4me(now){const my=cc=new AbortController,was=said;asks++;askT
     const b=await new Promise(z=>c.toBlob(z,'image/jpeg',.75));
     const a=await sample('Bạn là thợ chụp ảnh đứng cạnh một người mới tập chụp bằng điện thoại. Đây là khung hình họ đang ngắm, kiểu "'+poses[pose][0]+'". Nếu cảnh thật khác kiểu đã chọn thì góp ý theo cảnh thật nhìn thấy. AN TOÀN TRÊN HẾT, quan trọng hơn ảnh đẹp: bạn chỉ thấy phía trước máy, không thấy sau lưng và hai bên người chụp. Không bao giờ bảo người chụp hay người mẫu bước xuống lòng đường, đứng giữa đường hay dải phân cách, tới sát mép nước, bờ vực, lan can, mái nhà, đường ray, hay leo trèo. Nếu thấy lòng đường, xe cộ, dải phân cách, hoặc có vẻ người chụp đang đứng ở chỗ đó, thì việc phải nhắc đầu tiên là: vào lề an toàn rồi chụp. Ở gần đường, nước hay chỗ cao thì không bảo tiến hay lùi, mà dùng zoom, xoay máy, nâng hạ máy hoặc chọn góc từ vỉa hè. Chỗ khác nếu bảo lùi thì kèm chữ nhìn sau lưng. Chủ thể đã đủ lớn và rõ thì đừng bảo lại gần; nhà cửa, công trình thường nên lấy trọn, có khoảng thở quanh mái, chứ không cần gần hơn. Nguyên tắc: ưu tiên sửa ánh sáng trước, rồi góc máy, rồi bố cục. Chân dung máy ngang mắt, nửa người ngang ngực, toàn thân ngang eo; ban ngày lùi ra zoom 2x để đỡ méo, ban đêm thì bước lại gần chứ đừng zoom và dùng đèn cửa tiệm, biển hiệu rọi vào mặt; nhóm đông máy hơi dưới cằm, không ai sát mép; không cắt ngang khớp; để ý vật mọc sau đầu. Món ăn lấy sáng từ bên hông hoặc phía sau, cả bàn chụp từ trên xuống, đa số món 45 độ, món nhiều tầng chụp ngang. Cảnh: chân trời thẳng ở một phần ba khung, có tiền cảnh hoặc đường dẫn, có người để thấy độ lớn. Đồng ruộng, cánh đồng: hạ thấp máy, tìm bờ ruộng hay hàng lúa dẫn mắt, thêm điểm nhấn như cây, chòi, người. Sông hồ: mép nước ngang, tìm bóng phản chiếu. Con đường: đường dẫn vào sâu. Công trình: cân giữa, dựng thẳng máy. Đêm: tránh để đèn sáng gắt gần giữa khung. Lỗi người mới hay mắc, kiểm kỹ từng cái: đồ thừa trên bàn chiếm phần dưới khung; máy cao hơn mắt chúc xuống; người nằm thấp trong khung mà trời hay trần chiếm nửa trên; cột mọc sau đầu; người lạ ở mép; ống góc rộng 0.5x làm chân tay kéo dài hoặc người bị nghiêng ở mép; đèn trần tạo bóng tóc trên mặt; đèn bị loé, hình đục do ống kính bẩn. Chọn lỗi nặng nhất để nói trước. Chỉ nói điều nhìn thấy trong hình, không chắc thì đừng đoán. '+(back&&poses[pose][2]!=='v'?'Máy đo thấy khung đang NGƯỢC SÁNG: phía sau sáng, chủ thể tối. Nếu nhìn hình thấy đúng vậy thì phải nhắc chuyện này đầu tiên, chỉ rõ đổi chỗ đứng thế nào, trước cả đồ thừa trên bàn. ':'')+(was&&was!=='ok'?'Lần trước bạn đã nhắc: "'+was.replace(/\n/g,' ')+'". Nếu họ sửa rồi thì chuyển sang lỗi khác hoặc OK, đừng lặp lại. ':'')+'App TỰ chỉnh được độ sáng, ám màu và zoom, nên TUYỆT ĐỐI không nhắc người chụp mấy việc đó mà ghi vào dòng đầu. Trả lời tiếng Việt, văn bản thuần, đúng dạng sau. Dòng đầu: #sang=S am=A zoom=Z, trong đó S là mức sáng nên dùng từ -3 đến 3 (0 là không chỉnh, hiện đang ở '+n5+'), A từ -3 (bớt vàng nhiều) đến 3 (thêm ấm), giữ 0 nếu màu đẹp hoặc là hoàng hôn, Z là 1 hoặc 2 (hiện '+zoom+'; dùng 2 khi chủ thể còn nhỏ mà lại gần không an toàn; ban đêm chỉ dùng 2 vì lý do đó). Dòng hai: đúng MỘT việc quan trọng nhất mà chỉ tay người làm được: dẹp đồ, đổi chỗ đứng, đổi hướng máy, nâng hạ máy, tiến lùi ở chỗ an toàn. Dưới 12 từ, gọi tên thứ cụ thể thấy trong hình. Nếu khung đã ổn, chỉ còn lỗi nhỏ, thì dòng hai chỉ ghi OK. Dòng ba, chỉ khi có người và cần đổi dáng: Nói: "câu dưới 10 từ, như ngước mặt lên chút". Không nhắc chạm lấy nét, khóa sáng, HDR, flash, 0.5x, chế độ chân dung vì app không có. Không nhận xét ngoại hình, không đoán danh tính.',{images:[b],signal:my.signal,modelTier:'default',cache:false,onText:({text})=>{if(my===cc)read(text,false)}});
     if(my!==cc)return;read(a.text,true)}
-  catch(e){if(my!==cc)return;fresh=false;if(e.code==='rate_limited'||e.code==='not_granted'){auto=false;said=e.code==='rate_limited'?'Gemini đang hết lượt, một phút nữa tự nhìn lại. Cứ chụp bình thường.':'Khóa Gemini chưa đúng. Vào Cài đặt Gemini kiểm tra.';coolT=e.code==='rate_limited'?Date.now()+6e4:1/0}else{said='Chưa hỏi được Gemini, lát nữa tự thử lại. Cứ chụp bình thường.';coolT=Date.now()+15e3}}
+  catch(e){if(my!==cc)return;fresh=false;if(e.code==='rate_limited'||e.code==='not_granted'||e.code==='no_money'){auto=false;said=e.code==='no_money'?'Tài khoản Claude Console hết tiền. Cứ chụp bình thường.':e.code==='rate_limited'?'Claude đang hết lượt, một phút nữa tự nhìn lại. Cứ chụp bình thường.':'Khóa Claude chưa đúng. Vào Cài đặt Claude kiểm tra.';coolT=e.code==='rate_limited'?Date.now()+6e4:1/0}else{said='Chưa hỏi được Claude, lát nữa tự thử lại. Cứ chụp bình thường.';coolT=Date.now()+15e3}}
   if(my===cc){cc=null;label()}}
 
 function chips(id,arr,cur,fn){$(id).replaceChildren(...arr.map((a,i)=>{const b=document.createElement('button');b.textContent=a[0];b.setAttribute('aria-pressed',i===cur);b.onclick=()=>fn(i);return b}))}
